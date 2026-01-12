@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>登入攻防演練</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 600px; margin: 0 auto; background-color: #f4f4f4; }
+        .container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #333; }
+        
+        /* 區塊樣式 */
+        .box { border: 1px solid #ccc; padding: 20px; margin-top: 25px; border-radius: 8px; }
+        .danger { border-left: 5px solid #dc3545; background-color: #fff5f5; }
+        .safe { border-left: 5px solid #28a745; background-color: #f0fff4; }
+        
+        h2 { margin-top: 0; font-size: 1.2rem; }
+        input { display: block; width: 100%; margin: 10px 0; padding: 10px; box-sizing: border-box; }
+        button { padding: 10px 20px; cursor: pointer; color: white; border: none; border-radius: 4px; font-size: 1rem; }
+        
+        /* 按鈕顏色 */
+        .btn-danger { background-color: #dc3545; }
+        .btn-safe { background-color: #28a745; }
+        
+        /* 訊息提示 */
+        .alert { padding: 15px; margin-bottom: 20px; border-radius: 5px; font-weight: bold; text-align: center; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .fail { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        
+        .hint { font-size: 0.9rem; color: #666; background: #eee; padding: 5px; border-radius: 4px; display: inline-block; }
+        a { display: block; margin-top: 20px; text-align: center; color: #007bff; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔐 會員登入系統</h1>
+
+    <div th:if="${msg}" th:classappend="${isSuccess} ? 'alert success' : 'alert fail'">
+        <span th:text="${msg}"></span>
+    </div>
+
+    <div class="box danger">
+        <h2>❌ 漏洞登入區 (SQL Injection)</h2>
+        <p>駭客提示：試試看在密碼欄位輸入 <br>
+           <code class="hint">' OR '1'='1</code>
+        </p>
+        <form action="/login/unsafe" method="post">
+            <input type="text" name="username" placeholder="帳號 (例如: admin)" required>
+            <input type="text" name="password" placeholder="密碼" required>
+            <button type="submit" class="btn-danger">登入 (不安全)</button>
+        </form>
+    </div>
+
+    <div class="box safe">
+        <h2>✅ 安全登入區 (Secure)</h2>
+        <p>使用了安全驗證，無法被繞過。</p>
+        <form action="/login/safe" method="post">
+            <input type="text" name="username" placeholder="帳號" required>
+            <input type="password" name="password" placeholder="密碼" required>
+            <button type="submit" class="btn-safe">登入 (安全)</button>
+        </form>
+    </div>
+
+    <a href="/">⬅️ 回到會員搜尋頁</a>
+</div>
+
+</body>
+</html>

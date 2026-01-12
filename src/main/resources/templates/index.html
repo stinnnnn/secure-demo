@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>資安期末作業 - SQL Injection Demo</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .box { border: 1px solid #ccc; padding: 20px; margin-bottom: 20px; border-radius: 8px; }
+        .danger { border-left: 5px solid red; background-color: #fff5f5; }
+        .safe { border-left: 5px solid green; background-color: #f0fff4; }
+        h2 { margin-top: 0; }
+        input[type="text"] { padding: 8px; width: 60%; }
+        button { padding: 8px 15px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+
+    <h1>🔐 資安攻防演練系統</h1>
+
+    <div th:if="${msg}" style="margin-bottom: 20px; padding: 15px; background: #eef; border-radius: 5px;">
+        <h3 th:text="${msg}"></h3>
+        
+        <table th:if="${users != null and !users.isEmpty()}">
+            <tr>
+                <th>ID</th>
+                <th>帳號 (Username)</th>
+                <th>密碼 (Password)</th>
+                <th>權限 (Role)</th>
+            </tr>
+            <tr th:each="u : ${users}">
+                <td th:text="${isUnsafe ? u.get('ID') : u.id}"></td>
+                <td th:text="${isUnsafe ? u.get('USERNAME') : u.username}"></td>
+                <td th:text="${isUnsafe ? u.get('PASSWORD') : u.password}" style="color:red; font-weight:bold;"></td>
+                <td th:text="${isUnsafe ? u.get('ROLE') : u.role}"></td>
+            </tr>
+        </table>
+        <p th:if="${users == null or users.isEmpty()}">查無資料</p>
+    </div>
+
+    <div class="box danger">
+        <h2>❌ 漏洞測試區 (Vulnerable)</h2>
+        <p>這裡的程式碼使用了字串串接，容易受到 SQL Injection 攻擊。</p>
+        <p><b>試試看 Payload:</b> <code>' OR '1'='1</code></p>
+        <form action="/search/unsafe" method="post">
+            <input type="text" name="query" placeholder="輸入帳號..." required>
+            <button type="submit">搜尋 (不安全)</button>
+        </form>
+    </div>
+
+    <div class="box safe">
+        <h2>✅ 安全防禦區 (Secure)</h2>
+        <p>這裡使用了 Prepared Statement (參數化查詢)，可以防禦攻擊。</p>
+        <form action="/search/safe" method="post">
+            <input type="text" name="query" placeholder="輸入帳號..." required>
+            <button type="submit">搜尋 (安全)</button>
+        </form>
+    </div>
+
+</body>
+</html>
